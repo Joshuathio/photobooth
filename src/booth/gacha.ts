@@ -11,9 +11,18 @@
 /** Background pattern painted over the frame colour (on screen and on the print). */
 export type FramePattern = 'none' | 'dots' | 'stripes' | 'check' | 'sprinkle';
 
+/** A theme: the guest picks one first, then a frame inside it. */
+export const FRAME_SETS = [
+  { id: 'lc5lc', name: 'LC5LC' },
+  { id: 'dearly', name: 'Dearly' },
+] as const;
+export type FrameSetId = (typeof FRAME_SETS)[number]['id'];
+
 export interface FrameStyle {
   id: string;
   name: string;
+  /** Which theme the frame belongs to. */
+  set: FrameSetId;
   weight: number;
   /** Strip background. */
   bg: string;
@@ -43,14 +52,18 @@ const art = (dir: string, n: number) => ({
   thumb: `/frames/${dir}/${dir}-${n}-thumb.jpg`,
 });
 const minimal = (n: number) => art('minimal', n);
+const lc5lc = (n: number) => art('lc5lc', n);
 
 export const FRAMES = [
-  // The designer's finished "Minimal" frames
-  { id: 'a1', name: 'Frame 1', weight: 1, bg: '#000000', border: '#000000', ink: '#FFFFFF', dim: '#BFBFBF', accent: '#FFFFFF', pattern: 'none', patternInk: 'transparent', art: minimal(1) },
-  { id: 'a2', name: 'Frame 2', weight: 1, bg: '#FFFFFF', border: '#FFFFFF', ink: '#B6282C', dim: '#C2585C', accent: '#B6282C', pattern: 'none', patternInk: 'transparent', art: minimal(2) },
-  { id: 'a3', name: 'Frame 3', weight: 1, bg: '#FFFFFF', border: '#FFFFFF', ink: '#5E95D6', dim: '#79ACE4', accent: '#5E95D6', pattern: 'none', patternInk: 'transparent', art: minimal(3) },
-  { id: 'a4', name: 'Frame 4', weight: 1, bg: '#DCE6F0', border: '#DCE6F0', ink: '#FFFFFF', dim: '#3F88D8', accent: '#3F88D8', pattern: 'check', patternInk: 'rgba(63, 136, 216, 0.42)', art: minimal(4), outline: '#3F88D8' },
-  { id: 'a5', name: 'Frame 5', weight: 1, bg: '#B6282C', border: '#B6282C', ink: '#FFFFFF', dim: '#F0C9CA', accent: '#FFFFFF', pattern: 'none', patternInk: 'transparent', art: minimal(5) },
+  // The LC5LC event set (yellow / winter), first so it is what guests see first
+  { id: 'b1', set: 'lc5lc', name: 'LC5LC 1', weight: 1, bg: '#FFC400', border: '#FFC400', ink: '#FFFFFF', dim: '#FFF3C4', accent: '#FFFFFF', pattern: 'none', patternInk: 'transparent', art: lc5lc(1) },
+  { id: 'b2', set: 'lc5lc', name: 'LC5LC 2', weight: 1, bg: '#FFC400', border: '#FFC400', ink: '#FFFFFF', dim: '#FFF3C4', accent: '#FFFFFF', pattern: 'none', patternInk: 'transparent', art: lc5lc(2) },
+  // The designer's finished "Minimal" Dearly frames
+  { id: 'a1', set: 'dearly', name: 'Frame 1', weight: 1, bg: '#000000', border: '#000000', ink: '#FFFFFF', dim: '#BFBFBF', accent: '#FFFFFF', pattern: 'none', patternInk: 'transparent', art: minimal(1) },
+  { id: 'a2', set: 'dearly', name: 'Frame 2', weight: 1, bg: '#FFFFFF', border: '#FFFFFF', ink: '#B6282C', dim: '#C2585C', accent: '#B6282C', pattern: 'none', patternInk: 'transparent', art: minimal(2) },
+  { id: 'a3', set: 'dearly', name: 'Frame 3', weight: 1, bg: '#FFFFFF', border: '#FFFFFF', ink: '#5E95D6', dim: '#79ACE4', accent: '#5E95D6', pattern: 'none', patternInk: 'transparent', art: minimal(3) },
+  { id: 'a4', set: 'dearly', name: 'Frame 4', weight: 1, bg: '#DCE6F0', border: '#DCE6F0', ink: '#FFFFFF', dim: '#3F88D8', accent: '#3F88D8', pattern: 'check', patternInk: 'rgba(63, 136, 216, 0.42)', art: minimal(4), outline: '#3F88D8' },
+  { id: 'a5', set: 'dearly', name: 'Frame 5', weight: 1, bg: '#B6282C', border: '#B6282C', ink: '#FFFFFF', dim: '#F0C9CA', accent: '#FFFFFF', pattern: 'none', patternInk: 'transparent', art: minimal(5) },
 ] as const satisfies readonly FrameStyle[];
 
 export type FrameId = (typeof FRAMES)[number]['id'];

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { DECKS, MAX_RETAKES, MEME_CAPTION, MEME_IMAGES, SHOTS, type Deck, type DeckId } from '../booth/config';
-import { FRAMES, frameById, type FrameId, type FrameStyle } from '../booth/gacha';
+import { FRAMES, FRAME_SETS, frameById, type FrameId, type FrameSetId, type FrameStyle } from '../booth/gacha';
 import type { GuestIntent } from '../shared/link-protocol';
 import type { GuestView } from '../shared/view';
 import { Burst, Star } from '../ui/Decor';
@@ -209,58 +209,90 @@ function Floaters() {
 }
 
 /* ---------- Frame picker ---------- */
-/** "Frame 5" → "5". */
-const frameNo = (frame: FrameStyle) => frame.name.replace(/\D+/g, '');
+/** Strips spread like a hand of cards: the middle one upright and on top, the rest leaning evenly out to each side. */
+function fan(frames: FrameStyle[]) {
+  const mid = (frames.length - 1) / 2;
+  return frames.map((f, i) => (
+    <img
+      key={f.id}
+      src={f.art?.thumb}
+      alt=""
+      style={{ '--tilt': `${(i - mid) * 5}deg`, zIndex: frames.length - Math.abs(i - mid) } as CSSProperties}
+    />
+  ));
+}
 
 function FramePicker({ chosen, onIntent }: { chosen: FrameId | null; onIntent(intent: GuestIntent): void }) {
+  // Which theme the guest has opened. Purely a screen detail, so it lives here and not in the session.
+  const [set, setSet] = useState<FrameSetId | null>(null);
+  const frames = set ? FRAMES.filter((f) => f.set === set) : [];
+  const picked = chosen && frames.some((f) => f.id === chosen) ? chosen : null;
+
   return (
-    <div className="gs-sheet paper gs-sets gs-frames">
+    <div className={`gs-sheet paper gs-sets gs-frames ${set ? '' : 'is-themes'}`}>
       <Star size={46} className="gs-sets__star1" />
       <Star size={30} className="gs-sets__star2" />
       <Star size={24} className="gs-sets__star3" />
-      <button type="button" className="gs-back" onClick={() => onIntent({ type: 'cancel' })}>
-        Cancel
+      <button type="button" className="gs-back" onClick={() => (set ? setSet(null) : onIntent({ type: 'cancel' }))}>
+        {set ? 'Back' : 'Cancel'}
       </button>
-      <h1 className="gs-title sticker gs-sets__title">Pick a frame!</h1>
-      <p className="gs-sets__sub">Tap the frame you like for your photo strip.</p>
+      <h1 className="gs-title sticker gs-sets__title">{set ? 'Pick a frame!' : 'Pick a theme!'}</h1>
 
-      <ul className="gs-frames__list">
-        {FRAMES.map((f) => {
-          const on = chosen === f.id;
-          return (
-            <li key={f.id}>
-              <button
-                type="button"
-                className={`gs-layout gs-frames__pick ${on ? 'is-on' : ''}`}
-                aria-pressed={on}
-                onClick={() => onIntent({ type: 'frame', frame: f.id })}
-              >
-                <img src={f.art?.thumb} alt={f.name} />
-                <span className="gs-layout__label">Frame {frameNo(f)}</span>
-                {on && (
-                  <span className="gs-setcard__check gs-layout__check" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" width="24" height="24">
-                      <path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  </span>
-                )}
+      {!set && (
+        <ul className="gs-themes__list">
+          {FRAME_SETS.map((s) => (
+            <li key={s.id}>
+              <button type="button" className="gs-theme" onClick={() => setSet(s.id)}>
+                <span className="gs-theme__strips">
+                  {fan(FRAMES.filter((f) => f.set === s.id))}
+                </span>
+                <span className="gs-layout__label">{s.name}</span>
               </button>
             </li>
-          );
-        })}
-      </ul>
+          ))}
+        </ul>
+      )}
 
-      <div className="gs-sets__bar">
-        <span className="gs-sets__hint sticky">{chosen ? `${frameById(chosen).name} it is!` : 'Choose a frame.'}</span>
-        <button
-          type="button"
-          className={`gs-sets__go tag ${chosen ? '' : 'is-idle'}`}
-          aria-disabled={!chosen}
-          onClick={() => chosen && onIntent({ type: 'confirmFrame' })}
-        >
-          {chosen ? 'Choose this frame' : 'Choose a frame'}
-        </button>
-      </div>
+      {set && (
+        <>
+          <ul className="gs-frames__list">
+            {frames.map((f) => {
+              const on = picked === f.id;
+              return (
+                <li key={f.id}>
+                  <button
+                    type="button"
+                    className={`gs-layout gs-frames__pick ${on ? 'is-on' : ''}`}
+                    aria-pressed={on}
+                    onClick={() => onIntent({ type: 'frame', frame: f.id })}
+                  >
+                    <img src={f.art?.thumb} alt={f.name} />
+                    <span className="gs-layout__label">{f.name}</span>
+                    {on && (
+                      <span className="gs-setcard__check gs-layout__check" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="24" height="24">
+                          <path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                      </span>
+                    )}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+
+          <div className="gs-sets__bar">
+            <button
+              type="button"
+              className={`gs-sets__go tag ${picked ? '' : 'is-idle'}`}
+              aria-disabled={!picked}
+              onClick={() => picked && onIntent({ type: 'confirmFrame' })}
+            >
+              {picked ? 'Choose this frame' : 'Choose a frame'}
+            </button>
+          </div>
+        </>
+      )}
     </div>
   );
 }

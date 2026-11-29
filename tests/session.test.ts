@@ -169,16 +169,16 @@ describe('BoothSession', () => {
     expect(session.view.phase).toBe('frame');
     session.handleIntent({ type: 'cancel' }, 'BESTIE');
     expect(session.view.phase).toBe('idle');
-    // Space on the Mac: start → Frame 1 (nothing highlighted) → default deck.
+    // Space on the Mac: start → first frame (nothing highlighted) → default deck.
     session.quickStart('COUPLE');
     session.quickStart('COUPLE');
-    expect(session.view).toMatchObject({ phase: 'deck', frame: 'a1' });
+    expect(session.view).toMatchObject({ phase: 'deck', frame: 'b1' });
     session.quickStart('COUPLE');
     await vi.waitFor(() => expect(session.view.phase).toBe('select'));
     expect(session.view.deck).toBe('COUPLE');
     for (const i of [0, 1, 2, 3]) session.toggle(i);
     await session.confirm();
-    expect(session.view).toMatchObject({ phase: 'result', frame: 'a1' });
+    expect(session.view).toMatchObject({ phase: 'result', frame: 'b1' });
     session.handleIntent({ type: 'finish' }, 'BESTIE');
     expect(session.view.phase).toBe('idle');
   });
@@ -201,7 +201,7 @@ describe('BoothSession', () => {
   it('ignores unknown frames (the removed Bifest and BINUS ones too) and taps outside the frame screen', () => {
     const { session } = setup();
     session.begin();
-    for (const id of ['Z', 'b1', 'ai3']) session.handleIntent({ type: 'frame', frame: id as never }, 'BESTIE');
+    for (const id of ['Z', 'b9', 'ai3']) session.handleIntent({ type: 'frame', frame: id as never }, 'BESTIE');
     expect(session.view.frame).toBeNull();
     session.pickFrame('a4');
     session.confirmFrame();
